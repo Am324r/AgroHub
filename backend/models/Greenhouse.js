@@ -5,48 +5,48 @@ const rentalSchema = new mongoose.Schema(
         customer: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "User",
-            required: true
+            required: true,
         },
 
         seedling: {
             type: String,
             required: true,
             trim: true,
-            maxlength: 100
+            maxlength: 100,
         },
 
         phone: {
             type: String,
-            required: true
+            required: true,
         },
 
         notes: {
             type: String,
-            maxlength: 1000
+            maxlength: 1000,
         },
 
         startDate: {
             type: Date,
-            required: true
+            required: true,
         },
 
         endDate: {
             type: Date,
-            required: true
+            required: true,
         },
 
         durationMonths: {
             type: Number,
             required: true,
             min: 1,
-            max: 24
+            max: 24,
         },
 
         proposedShare: {
             type: Number,
             required: true,
             min: 0,
-            max: 100
+            max: 100,
         },
 
         expectedMonthlyPrice: Number,
@@ -58,12 +58,12 @@ const rentalSchema = new mongoose.Schema(
         status: {
             type: String,
             enum: ["pending", "approved", "rejected", "cancelled"],
-            default: "pending"
-        }
+            default: "pending",
+        },
     },
     {
-        timestamps: true
-    }
+        timestamps: true,
+    },
 );
 
 const greenhouseSchema = new mongoose.Schema(
@@ -72,32 +72,32 @@ const greenhouseSchema = new mongoose.Schema(
             type: String,
             required: true,
             trim: true,
-            maxlength: 100
+            maxlength: 100,
         },
 
         size: {
             type: Number,
             required: true,
-            min: 0.01
+            min: 0.01,
         },
 
         monthlyPrice: {
             type: Number,
             required: true,
-            min: 0
+            min: 0,
         },
 
         status: {
             type: String,
             enum: ["available", "busy", "maintenance"],
-            default: "available"
+            default: "available",
         },
 
-        rentals: [rentalSchema]
+        rentals: [rentalSchema],
     },
     {
-        timestamps: true
-    }
+        timestamps: true,
+    },
 );
 
 module.exports = mongoose.model("Greenhouse", greenhouseSchema);

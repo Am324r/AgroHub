@@ -5,15 +5,13 @@ export default function Home({ user, navigate, openService }) {
         <main className="public-home">
             <section className="home-hero">
                 <div className="home-hero-content">
-                    <span className="home-eyebrow">
-                        WELCOME TO AGROHUB
-                    </span>
+                    <span className="home-eyebrow">WELCOME TO AGROHUB</span>
 
                     <h1>Your farm opportunities start here.</h1>
 
                     <p>
-                        Browse farm products, find a greenhouse for your
-                        crops, or rent a sheep hangar with care from our farm.
+                        Browse farm products, find a greenhouse for your crops,
+                        or rent a sheep hangar with care from our farm.
                     </p>
 
                     <div className="home-actions">
@@ -59,8 +57,8 @@ export default function Home({ user, navigate, openService }) {
                     <h2>What are you looking for?</h2>
 
                     <p>
-                        Products and rental spaces, brought together
-                        in one place.
+                        Products and rental spaces, brought together in one
+                        place.
                     </p>
                 </div>
 
@@ -70,15 +68,13 @@ export default function Home({ user, navigate, openService }) {
                             🌾
                         </div>
 
-                        <span className="home-card-label">
-                            FARM PRODUCTS
-                        </span>
+                        <span className="home-card-label">FARM PRODUCTS</span>
 
                         <h3>Shop from the farm</h3>
 
                         <p>
-                            Browse sheep, clover and seedlings.
-                            Check current prices and stock availability.
+                            Browse sheep, clover and seedlings. Check current
+                            prices and stock availability.
                         </p>
 
                         <button onClick={() => navigate("products")}>
@@ -98,8 +94,8 @@ export default function Home({ user, navigate, openService }) {
                         <h3>Give your crops room to grow</h3>
 
                         <p>
-                            Compare greenhouse sizes, monthly prices
-                            and available dates before requesting a rental.
+                            Compare greenhouse sizes, monthly prices and
+                            available dates before requesting a rental.
                         </p>
 
                         <button onClick={() => openService("greenhouse")}>
@@ -120,9 +116,8 @@ export default function Home({ user, navigate, openService }) {
                         <h3>A place for your flock</h3>
 
                         <p>
-                            Find a hangar that fits your sheep.
-                            View caretaker terms and choose optional
-                            farm-provided feeding.
+                            Find a hangar that fits your sheep. View caretaker
+                            terms and choose optional farm-provided feeding.
                         </p>
 
                         <button onClick={() => openService("raising")}>
@@ -143,16 +138,15 @@ export default function Home({ user, navigate, openService }) {
                     <article>
                         <span className="home-step-number">01</span>
                         <h3>Find your space</h3>
-                        <p>
-                            Compare prices, capacity and rental availability.
-                        </p>
+                        <p>Compare prices, capacity and rental availability.</p>
                     </article>
 
                     <article>
                         <span className="home-step-number">02</span>
                         <h3>Send your request</h3>
                         <p>
-                            Log in, choose your dates and review the rental terms.
+                            Log in, choose your dates and review the rental
+                            terms.
                         </p>
                     </article>
 
@@ -160,8 +154,8 @@ export default function Home({ user, navigate, openService }) {
                         <span className="home-step-number">03</span>
                         <h3>Get farm approval</h3>
                         <p>
-                            The farm reviews your request.
-                            Your dates are reserved after approval.
+                            The farm reviews your request. Your dates are
+                            reserved after approval.
                         </p>
                     </article>
                 </div>
@@ -172,8 +166,8 @@ export default function Home({ user, navigate, openService }) {
                     <div>
                         <h2>Ready to get started?</h2>
                         <p>
-                            Log in or create an account to send rental
-                            requests and follow their status.
+                            Log in or create an account to send rental requests
+                            and follow their status.
                         </p>
                     </div>
 

@@ -27,7 +27,9 @@ router.get("/", async (req, res) => {
 // Customer requests a contract
 router.post("/", async (req, res) => {
     if (req.user.role !== "customer") {
-        return res.status(403).json({ message: "Only customers can request contracts" });
+        return res
+            .status(403)
+            .json({ message: "Only customers can request contracts" });
     }
 
     const { productId, notes } = req.body;
@@ -35,19 +37,33 @@ router.post("/", async (req, res) => {
     const durationMonths = Number(req.body.durationMonths);
 
     if (!Number.isInteger(sheepCount) || sheepCount < 1) {
-        return res.status(400).json({ message: "Sheep count must be a whole number, at least 1" });
+        return res
+            .status(400)
+            .json({
+                message: "Sheep count must be a whole number, at least 1",
+            });
     }
     if (!Number.isInteger(durationMonths)) {
-        return res.status(400).json({ message: "Duration must be a whole number of months" });
+        return res
+            .status(400)
+            .json({ message: "Duration must be a whole number of months" });
     }
     if (!mongoose.isValidObjectId(productId)) {
         return res.status(400).json({ message: "Choose a sheep product" });
     }
 
     const product = await Product.findById(productId);
-    if (product?.unit === "kg") return res.status(400).json({ message: "This product is priced per kg. Use sheep hangar rental for new sheep-raising requests." });
+    if (product?.unit === "kg")
+        return res
+            .status(400)
+            .json({
+                message:
+                    "This product is priced per kg. Use sheep hangar rental for new sheep-raising requests.",
+            });
     if (!product || product.category !== "sheep") {
-        return res.status(400).json({ message: "Choose a valid sheep product" });
+        return res
+            .status(400)
+            .json({ message: "Choose a valid sheep product" });
     }
 
     const contract = await Contract.create({
@@ -58,7 +74,7 @@ router.post("/", async (req, res) => {
         sheepCount,
         durationMonths,
         totalInvestment: product.price * sheepCount,
-        notes
+        notes,
     });
 
     res.status(201).json(contract);
@@ -72,7 +88,9 @@ async function loadWithStatus(req, res, allowedStatus) {
         return null;
     }
     if (contract.status !== allowedStatus) {
-        res.status(400).json({ message: `Contract is ${contract.status}, expected ${allowedStatus}` });
+        res.status(400).json({
+            message: `Contract is ${contract.status}, expected ${allowedStatus}`,
+        });
         return null;
     }
     return contract;
@@ -106,14 +124,17 @@ router.patch("/:id/reject", requireAdmin, validateId, async (req, res) => {
 router.patch("/:id/complete", requireAdmin, validateId, async (req, res) => {
     const totalProfit = Number(req.body.totalProfit);
     if (!Number.isFinite(totalProfit) || totalProfit < 0) {
-        return res.status(400).json({ message: "Total profit must be a number, 0 or more" });
+        return res
+            .status(400)
+            .json({ message: "Total profit must be a number, 0 or more" });
     }
 
     const contract = await loadWithStatus(req, res, "active");
     if (!contract) return;
 
     contract.totalProfit = totalProfit;
-    contract.customerShare = (totalProfit * contract.customerSharePercent) / 100;
+    contract.customerShare =
+        (totalProfit * contract.customerSharePercent) / 100;
     contract.farmShare = totalProfit - contract.customerShare;
     contract.status = "completed";
     contract.completedAt = new Date();
@@ -127,7 +148,9 @@ router.patch("/:id/cancel", validateId, async (req, res) => {
     if (!contract) return;
 
     if (String(contract.customer) !== req.user.id) {
-        return res.status(403).json({ message: "You can only cancel your own contracts" });
+        return res
+            .status(403)
+            .json({ message: "You can only cancel your own contracts" });
     }
     contract.status = "cancelled";
     await contract.save();

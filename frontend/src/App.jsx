@@ -1,6 +1,11 @@
 import { useState, useEffect } from "react";
-
-
+import {
+    Routes,
+    Route,
+    Navigate,
+    useNavigate,
+    useLocation,
+} from "react-router-dom";
 
 import AdminDashboard from "./AdminDashboard";
 import Home from "./Home";
@@ -16,18 +21,19 @@ const EMPTY_FORM = {
     unit: "kg",
     minWeightKg: "",
     maxWeightKg: "",
-    version: 0
+    version: 0,
 };
 
 const EMPTY_AUTH = {
     name: "",
     email: "",
-    password: ""
+    password: "",
 };
 
 function App() {
-    const [page, setPage] = useState("home");
-    const [pendingTab, setPendingTab] = useState("overview");
+    const go = useNavigate();
+    const location = useLocation();
+    const authMode = location.pathname === "/register" ? "register" : "login";
     const [authBusy, setAuthBusy] = useState(false);
 
     const [products, setProducts] = useState([]);
@@ -37,22 +43,27 @@ function App() {
 
     const [token, setToken] = useState(localStorage.getItem("token"));
     const [user, setUser] = useState(null);
-    const [authMode, setAuthMode] = useState("login");
+
     const [authForm, setAuthForm] = useState(EMPTY_AUTH);
 
     const isAdmin = user?.role === "admin";
 
     function navigate(nextPage) {
         setMessage("");
-        if (nextPage === "home") { setPage("home"); return; }
-        setPendingTab(["products", "services"].includes(nextPage) ? nextPage : "overview");
-        setPage("account");
+        if (nextPage === "home") {
+            go("/");
+            return;
+        }
+        const destination = ["products", "services"].includes(nextPage)
+            ? "/dashboard/" + nextPage
+            : "/dashboard/overview";
+        go(user ? destination : "/login", { state: { from: destination } });
     }
 
     function openService(serviceName) {
-        setPendingTab(serviceName);
+        const destination = "/dashboard/" + serviceName;
         setMessage("");
-        setPage("account");
+        go(user ? destination : "/login", { state: { from: destination } });
     }
 
     function api(url, options = {}) {
@@ -60,8 +71,8 @@ function App() {
             ...options,
             headers: {
                 "Content-Type": "application/json",
-                ...(token ? { Authorization: `Bearer ${token}` } : {})
-            }
+                ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            },
         });
     }
 
@@ -80,29 +91,33 @@ function App() {
         let active = true;
 
         fetch("/api/auth/me", {
-            headers: { Authorization: `Bearer ${token}` }
+            headers: { Authorization: `Bearer ${token}` },
         })
             .then((res) => {
                 if (!res.ok) throw new Error("Invalid session");
                 return res.json();
             })
-            .then((data) => { if (active) setUser(data.user); })
+            .then((data) => {
+                if (active) setUser(data.user);
+            })
             .catch(() => {
                 if (!active) return;
                 localStorage.removeItem("token");
                 setToken(null);
                 setUser(null);
             });
-        return () => { active = false; };
+        return () => {
+            active = false;
+        };
     }, [token]);
 
     function logout() {
-        setPendingTab("overview");
         setAuthForm(EMPTY_AUTH);
         localStorage.removeItem("token");
         setToken(null);
         setUser(null);
-        navigate("home");
+        // Reload public home to clear all account-specific component state.
+        window.location.assign("/");
     }
 
     async function submitAuth(e) {
@@ -114,7 +129,7 @@ function App() {
             const response = await fetch(`/api/auth/${authMode}`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(authForm)
+                body: JSON.stringify(authForm),
             });
 
             const data = await response.json();
@@ -128,7 +143,14 @@ function App() {
             setUser(data.user);
             setAuthForm(EMPTY_AUTH);
             setMessage(`Welcome, ${data.user.name}!`);
-            setPage("dashboard");
+            const from = location.state?.from;
+            const destination =
+                typeof from === "string" && from.startsWith("/dashboard/")
+                    ? from
+                    : "/dashboard/overview";
+            go(data.user.role === "admin" ? "/admin/overview" : destination, {
+                replace: true,
+            });
         } catch (err) {
             setMessage(err.message);
         } finally {
@@ -137,13 +159,19 @@ function App() {
     }
 
     async function refreshProducts() {
-        const res = await fetch('/api/products');
-        if (!res.ok) throw new Error('Could not refresh products');
+        const res = await fetch("/api/products");
+        if (!res.ok) throw new Error("Could not refresh products");
         setProducts(await res.json());
     }
 
     function updateField(field, value) {
-        setForm({ ...form, [field]: value, ...(field === "category" && value === "sheep" ? {unit:"kg"} : {}) });
+        setForm({
+            ...form,
+            [field]: value,
+            ...(field === "category" && value === "sheep"
+                ? { unit: "kg" }
+                : {}),
+        });
     }
 
     function startEdit(product) {
@@ -158,7 +186,7 @@ function App() {
             unit: product.unit || "kg",
             minWeightKg: product.minWeightKg ?? "",
             maxWeightKg: product.maxWeightKg ?? "",
-            version: product.__v ?? 0
+            version: product.__v ?? 0,
         });
 
         setMessage("");
@@ -177,7 +205,7 @@ function App() {
             price: Number(form.price),
             quantity: Number(form.quantity),
             minWeightKg: Number(form.minWeightKg),
-            maxWeightKg: Number(form.maxWeightKg)
+            maxWeightKg: Number(form.maxWeightKg),
         };
 
         const isEdit = editingId !== null;
@@ -187,8 +215,8 @@ function App() {
                 isEdit ? `/api/products/${editingId}` : "/api/products",
                 {
                     method: isEdit ? "PUT" : "POST",
-                    body: JSON.stringify(payload)
-                }
+                    body: JSON.stringify(payload),
+                },
             );
 
             const data = await response.json();
@@ -199,12 +227,12 @@ function App() {
 
             setProducts((current) =>
                 isEdit
-                    ? current.map((p) => p._id === data._id ? data : p)
-                    : [data, ...current]
+                    ? current.map((p) => (p._id === data._id ? data : p))
+                    : [data, ...current],
             );
 
             setMessage(
-                isEdit ? "Product updated!" : "Product added successfully!"
+                isEdit ? "Product updated!" : "Product added successfully!",
             );
 
             cancelEdit();
@@ -218,7 +246,7 @@ function App() {
 
         try {
             const response = await api(`/api/products/${id}`, {
-                method: "DELETE"
+                method: "DELETE",
             });
 
             if (!response.ok) {
@@ -226,9 +254,7 @@ function App() {
                 throw new Error(data.message || "Failed to delete product");
             }
 
-            setProducts((current) =>
-                current.filter((p) => p._id !== id)
-            );
+            setProducts((current) => current.filter((p) => p._id !== id));
 
             setMessage("Product deleted");
         } catch (err) {
@@ -236,54 +262,136 @@ function App() {
         }
     }
 
-    // Show the admin dashboard after all hooks and handler functions.
-    if (isAdmin) {
+    if (token && !user) {
         return (
-            <AdminDashboard
-                token={token}
-                user={user}
-                logout={logout}
-                products={products}
-                form={form}
-                editingId={editingId}
-                message={message}
-                updateField={updateField}
-                saveProduct={saveProduct}
-                startEdit={startEdit}
-                deleteProduct={deleteProduct}
-                cancelEdit={cancelEdit}
-                onStockChange={refreshProducts}
-            />
+            <main className="auth-page">
+                <section className="auth-card">
+                    <h2>Opening your account…</h2>
+                    <p>Checking your saved session.</p>
+                </section>
+            </main>
         );
     }
 
-    if (token && !user) {
-        return <main className="auth-page"><section className="auth-card"><h2>Opening your account…</h2><p>Checking your saved session.</p></section></main>;
-    }
-
-    if (user) {
-        return <CustomerDashboard key={user.id || user._id || token} token={token} user={user} logout={logout} products={products} onStockChange={refreshProducts} initialTab={pendingTab} />;
-    }
-
-    if (page === "account") {
-        return <AuthPage mode={authMode} form={authForm} setForm={setAuthForm} setMode={mode => { setAuthMode(mode); setMessage(""); }} submit={submitAuth} busy={authBusy} message={message} onHome={() => navigate("home")} />;
-    }
+    const dashboardPath = isAdmin ? "/admin/overview" : "/dashboard/overview";
+    const loginPage = user ? (
+        <Navigate to={dashboardPath} replace />
+    ) : (
+        <AuthPage
+            mode={authMode}
+            form={authForm}
+            setForm={setAuthForm}
+            setMode={(mode) => {
+                setMessage("");
+                go(mode === "register" ? "/register" : "/login", {
+                    state: location.state,
+                });
+            }}
+            submit={submitAuth}
+            busy={authBusy}
+            message={message}
+            onHome={() => go("/")}
+        />
+    );
 
     return (
-        <div className="public-shell">
-            <header>
-                <h1>AgroHub</h1>
-                <p>Your Farm Marketplace and Services</p>
-                <nav>
-                    <button onClick={() => navigate("home")}>Home</button>
-                    <button onClick={() => navigate("products")}>Shop Products</button>
-                    <button onClick={() => navigate("services")}>Farm Services</button>
-                    <button onClick={() => navigate("account")}>Login / Register</button>
-                </nav>
-            </header>
-            <p role="status">{message}</p>
-            <Home user={null} navigate={navigate} openService={openService} />
-        </div>
+        <Routes>
+            <Route
+                path="/"
+                element={
+                    user ? (
+                        <Navigate to={dashboardPath} replace />
+                    ) : (
+                        <div className="public-shell">
+                            <header>
+                                <h1>AgroHub</h1>
+                                <p>Your Farm Marketplace and Services</p>
+                                <nav>
+                                    <button onClick={() => navigate("home")}>
+                                        Home
+                                    </button>
+                                    <button
+                                        onClick={() => navigate("products")}
+                                    >
+                                        Shop Products
+                                    </button>
+                                    <button
+                                        onClick={() => navigate("services")}
+                                    >
+                                        Farm Services
+                                    </button>
+                                    <button onClick={() => navigate("account")}>
+                                        Login / Register
+                                    </button>
+                                </nav>
+                            </header>
+                            <p role="status">{message}</p>
+                            <Home
+                                user={null}
+                                navigate={navigate}
+                                openService={openService}
+                            />
+                        </div>
+                    )
+                }
+            />
+            <Route path="/login" element={loginPage} />
+            <Route path="/register" element={loginPage} />
+            <Route
+                path="/admin/*"
+                element={
+                    !user ? (
+                        <Navigate
+                            to="/login"
+                            state={{ from: location.pathname }}
+                            replace
+                        />
+                    ) : !isAdmin ? (
+                        <Navigate to="/dashboard/overview" replace />
+                    ) : (
+                        <AdminDashboard
+                            token={token}
+                            user={user}
+                            logout={logout}
+                            products={products}
+                            form={form}
+                            editingId={editingId}
+                            message={message}
+                            updateField={updateField}
+                            saveProduct={saveProduct}
+                            startEdit={startEdit}
+                            deleteProduct={deleteProduct}
+                            cancelEdit={cancelEdit}
+                            onStockChange={refreshProducts}
+                        />
+                    )
+                }
+            />
+            <Route
+                path="/dashboard/*"
+                element={
+                    !user ? (
+                        <Navigate
+                            to="/login"
+                            state={{ from: location.pathname }}
+                            replace
+                        />
+                    ) : isAdmin ? (
+                        <Navigate to="/admin/overview" replace />
+                    ) : (
+                        <CustomerDashboard
+                            key={user.id || user._id}
+                            token={token}
+                            user={user}
+                            logout={logout}
+                            products={products}
+                            onStockChange={refreshProducts}
+                        />
+                    )
+                }
+            />
+            <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
     );
 }
 export default App;

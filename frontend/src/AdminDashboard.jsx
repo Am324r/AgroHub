@@ -1,3 +1,4 @@
+import { useNavigate, useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import Greenhouses from "./Greenhouses";
 import Hangars from "./Hangars";
@@ -12,7 +13,7 @@ const MENU = [
     ["greenhouses", "Greenhouses"],
     ["hangars", "Sheep Hangars"],
     ["requests", "Rental Requests"],
-    ["contracts", "Previous Sheep Contracts"]
+    ["contracts", "Previous Sheep Contracts"],
 ];
 
 function availableNow(space) {
@@ -20,9 +21,10 @@ function availableNow(space) {
 
     const today = new Date().toISOString().slice(0, 10);
 
-    return !space.bookings.some((booking) =>
-        booking.startDate.slice(0, 10) <= today &&
-        booking.endDate.slice(0, 10) > today
+    return !space.bookings.some(
+        (booking) =>
+            booking.startDate.slice(0, 10) <= today &&
+            booking.endDate.slice(0, 10) > today,
     );
 }
 
@@ -43,9 +45,17 @@ export default function AdminDashboard({
     startEdit,
     deleteProduct,
     cancelEdit,
-    onStockChange
+    onStockChange,
 }) {
-    const [tab, setTab] = useState("overview");
+    const go = useNavigate();
+    const params = useParams();
+    const requestedTab = params["*"] || "overview";
+    const tab = MENU.some((item) => item[0] === requestedTab)
+        ? requestedTab
+        : "overview";
+    function setTab(value) {
+        go("/admin/" + value);
+    }
 
     const [greenhouses, setGreenhouses] = useState([]);
     const [hangars, setHangars] = useState([]);
@@ -64,8 +74,8 @@ export default function AdminDashboard({
         async function getData(url) {
             const response = await fetch(url, {
                 headers: {
-                    Authorization: `Bearer ${token}`
-                }
+                    Authorization: `Bearer ${token}`,
+                },
             });
 
             const data = await response.json();
@@ -86,37 +96,34 @@ export default function AdminDashboard({
             setError("");
 
             try {
-                const greenhouseData =
-                    await getData("/api/greenhouses");
+                const greenhouseData = await getData("/api/greenhouses");
 
-                const hangarData =
-                    await getData("/api/hangars");
+                const hangarData = await getData("/api/hangars");
 
-                const greenhouseRequests =
-                    await getData("/api/greenhouses/requests");
+                const greenhouseRequests = await getData(
+                    "/api/greenhouses/requests",
+                );
 
-                const hangarRequests =
-                    await getData("/api/hangars/requests");
+                const hangarRequests = await getData("/api/hangars/requests");
 
                 const combinedRequests = [
                     ...greenhouseRequests.map((request) => ({
                         ...request,
                         type: "Greenhouse",
                         spaceName: request.greenhouseName,
-                        managementTab: "greenhouses"
+                        managementTab: "greenhouses",
                     })),
 
                     ...hangarRequests.map((request) => ({
                         ...request,
                         type: "Sheep Hangar",
                         spaceName: request.hangarName,
-                        managementTab: "hangars"
-                    }))
+                        managementTab: "hangars",
+                    })),
                 ];
 
                 combinedRequests.sort(
-                    (a, b) =>
-                        new Date(b.createdAt) - new Date(a.createdAt)
+                    (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
                 );
 
                 if (active) {
@@ -139,7 +146,7 @@ export default function AdminDashboard({
     }, [token, tab, reload]);
 
     const pendingRequests = requests.filter(
-        (request) => request.status === "pending"
+        (request) => request.status === "pending",
     );
 
     const availableSpaces =
@@ -267,8 +274,8 @@ export default function AdminDashboard({
                         <p className="admin-eyebrow">AGROHUB ADMIN</p>
                         <h1>{title}</h1>
                         <p>
-                            Manage your farm spaces, products and
-                            customer requests.
+                            Manage your farm spaces, products and customer
+                            requests.
                         </p>
                     </div>
 
@@ -315,8 +322,8 @@ export default function AdminDashboard({
                                 <span>Total greenhouses</span>
                                 <strong>{greenhouses.length}</strong>
                                 <small>
-                                    {greenhouses.filter(availableNow).length}
-                                    {" "}available now
+                                    {greenhouses.filter(availableNow).length}{" "}
+                                    available now
                                 </small>
                             </article>
 
@@ -324,8 +331,8 @@ export default function AdminDashboard({
                                 <span>Total sheep hangars</span>
                                 <strong>{hangars.length}</strong>
                                 <small>
-                                    {hangars.filter(availableNow).length}
-                                    {" "}available now
+                                    {hangars.filter(availableNow).length}{" "}
+                                    available now
                                 </small>
                             </article>
 
@@ -367,10 +374,8 @@ export default function AdminDashboard({
                                                         {greenhouses[0].size} m²
                                                     </p>
                                                     <p>
-                                                        {greenhouses[0]
-                                                            .monthlyPrice
-                                                            .toLocaleString()}
-                                                        {" "}EGP / month
+                                                        {greenhouses[0].monthlyPrice.toLocaleString()}{" "}
+                                                        EGP / month
                                                     </p>
                                                 </>
                                             ) : (
@@ -404,14 +409,12 @@ export default function AdminDashboard({
                                                 <>
                                                     <p>
                                                         Up to{" "}
-                                                        {hangars[0].maxSheep}
-                                                        {" "}sheep
+                                                        {hangars[0].maxSheep}{" "}
+                                                        sheep
                                                     </p>
                                                     <p>
-                                                        {hangars[0]
-                                                            .monthlyPrice
-                                                            .toLocaleString()}
-                                                        {" "}EGP / month
+                                                        {hangars[0].monthlyPrice.toLocaleString()}{" "}
+                                                        EGP / month
                                                     </p>
                                                 </>
                                             ) : (
@@ -421,7 +424,9 @@ export default function AdminDashboard({
                                             )}
 
                                             <button
-                                                onClick={() => setTab("hangars")}
+                                                onClick={() =>
+                                                    setTab("hangars")
+                                                }
                                             >
                                                 Manage sheep hangars
                                             </button>
@@ -448,8 +453,8 @@ export default function AdminDashboard({
                                         className="admin-outline"
                                         onClick={() => setTab("requests")}
                                     >
-                                        Review rental requests
-                                        {" "}({pendingRequests.length})
+                                        Review rental requests (
+                                        {pendingRequests.length})
                                     </button>
 
                                     <button
@@ -484,24 +489,24 @@ export default function AdminDashboard({
                         <h2>All rental requests</h2>
 
                         <p>
-                            Select Manage to open that service.
-                            Its rental request cards contain the approval
-                            and completion controls.
+                            Select Manage to open that service. Its rental
+                            request cards contain the approval and completion
+                            controls.
                         </p>
 
                         {requestTable(requests)}
                     </section>
                 )}
 
-                {tab === "orders" && <Orders token={token} admin onStockChange={onStockChange} />}
+                {tab === "orders" && (
+                    <Orders token={token} admin onStockChange={onStockChange} />
+                )}
 
                 {tab === "greenhouses" && (
                     <Greenhouses token={token} user={user} />
                 )}
 
-                {tab === "hangars" && (
-                    <Hangars token={token} user={user} />
-                )}
+                {tab === "hangars" && <Hangars token={token} user={user} />}
 
                 {tab === "contracts" && (
                     <section className="admin-panel">
@@ -517,8 +522,16 @@ export default function AdminDashboard({
                     <div className="admin-product-layout">
                         <section className="admin-panel">
                             <h2>Farm products</h2>
-                            <p>Choose the category and selling unit for each product. Sheep are sold per kg.</p>
-                            <button className="admin-outline" onClick={onStockChange}>Refresh prices and stock</button>
+                            <p>
+                                Choose the category and selling unit for each
+                                product. Sheep are sold per kg.
+                            </p>
+                            <button
+                                className="admin-outline"
+                                onClick={onStockChange}
+                            >
+                                Refresh prices and stock
+                            </button>
 
                             <div className="admin-product-grid">
                                 {products.map((product) => (
@@ -532,9 +545,24 @@ export default function AdminDashboard({
 
                                         <h3>{product.name}</h3>
                                         <p>{product.description}</p>
-                                        <strong>{product.price} {product.unit ? `EGP / ${product.unit}` : "EGP (unit needs review)"}</strong>
-                                        <p>Stock: {product.quantity} {product.unit || "(confirm selling unit)"}</p>
-                                        {product.category === "sheep" && <p>Sheep weight range: {product.minWeightKg || "—"}–{product.maxWeightKg || "—"} kg</p>}
+                                        <strong>
+                                            {product.price}{" "}
+                                            {product.unit
+                                                ? `EGP / ${product.unit}`
+                                                : "EGP (unit needs review)"}
+                                        </strong>
+                                        <p>
+                                            Stock: {product.quantity}{" "}
+                                            {product.unit ||
+                                                "(confirm selling unit)"}
+                                        </p>
+                                        {product.category === "sheep" && (
+                                            <p>
+                                                Sheep weight range:{" "}
+                                                {product.minWeightKg || "—"}–
+                                                {product.maxWeightKg || "—"} kg
+                                            </p>
+                                        )}
 
                                         <div className="admin-actions">
                                             <button
@@ -568,10 +596,7 @@ export default function AdminDashboard({
                                 {editingId ? "Edit product" : "Add product"}
                             </h2>
 
-                            <form
-                                className="admin-form"
-                                onSubmit={saveProduct}
-                            >
+                            <form className="admin-form" onSubmit={saveProduct}>
                                 <label>
                                     Product name
                                     <input
@@ -590,13 +615,17 @@ export default function AdminDashboard({
                                         onChange={(e) =>
                                             updateField(
                                                 "category",
-                                                e.target.value
+                                                e.target.value,
                                             )
                                         }
                                     >
                                         <option value="sheep">Sheep</option>
-                                        <option value="grass">Clover / Grass</option>
-                                        <option value="seedling">Seedling</option>
+                                        <option value="grass">
+                                            Clover / Grass
+                                        </option>
+                                        <option value="seedling">
+                                            Seedling
+                                        </option>
                                         <option value="other">Other</option>
                                     </select>
                                 </label>
@@ -608,13 +637,29 @@ export default function AdminDashboard({
                                         onChange={(e) =>
                                             updateField(
                                                 "description",
-                                                e.target.value
+                                                e.target.value,
                                             )
                                         }
                                     />
                                 </label>
 
-                                <label>Selling unit<select value={form.unit || "kg"} disabled={form.category === "sheep"} onChange={e => updateField("unit", e.target.value)}><option value="kg">Kilogram (kg)</option><option value="piece">Piece</option><option value="bag">Bag</option><option value="litre">Litre</option></select></label>
+                                <label>
+                                    Selling unit
+                                    <select
+                                        value={form.unit || "kg"}
+                                        disabled={form.category === "sheep"}
+                                        onChange={(e) =>
+                                            updateField("unit", e.target.value)
+                                        }
+                                    >
+                                        <option value="kg">
+                                            Kilogram (kg)
+                                        </option>
+                                        <option value="piece">Piece</option>
+                                        <option value="bag">Bag</option>
+                                        <option value="litre">Litre</option>
+                                    </select>
+                                </label>
                                 <label>
                                     Price per {form.unit || "kg"} (EGP)
                                     <input
@@ -635,25 +680,59 @@ export default function AdminDashboard({
                                         type="number"
                                         required
                                         min="0"
-                                        step={["piece", "bag"].includes(form.unit) ? "1" : "0.01"}
+                                        step={
+                                            ["piece", "bag"].includes(form.unit)
+                                                ? "1"
+                                                : "0.01"
+                                        }
                                         value={form.quantity}
                                         onChange={(e) =>
                                             updateField(
                                                 "quantity",
-                                                e.target.value
+                                                e.target.value,
                                             )
                                         }
                                     />
                                 </label>
 
-                                {form.category === "sheep" && <>
-                                    <label>Minimum weight per sheep (kg)<input required type="number" min="0.01" step="0.01" value={form.minWeightKg} onChange={e => updateField("minWeightKg", e.target.value)} /></label>
-                                    <label>Maximum weight per sheep (kg)<input required type="number" min={form.minWeightKg || "0.01"} step="0.01" value={form.maxWeightKg} onChange={e => updateField("maxWeightKg", e.target.value)} /></label>
-                                </>}
+                                {form.category === "sheep" && (
+                                    <>
+                                        <label>
+                                            Minimum weight per sheep (kg)
+                                            <input
+                                                required
+                                                type="number"
+                                                min="0.01"
+                                                step="0.01"
+                                                value={form.minWeightKg}
+                                                onChange={(e) =>
+                                                    updateField(
+                                                        "minWeightKg",
+                                                        e.target.value,
+                                                    )
+                                                }
+                                            />
+                                        </label>
+                                        <label>
+                                            Maximum weight per sheep (kg)
+                                            <input
+                                                required
+                                                type="number"
+                                                min={form.minWeightKg || "0.01"}
+                                                step="0.01"
+                                                value={form.maxWeightKg}
+                                                onChange={(e) =>
+                                                    updateField(
+                                                        "maxWeightKg",
+                                                        e.target.value,
+                                                    )
+                                                }
+                                            />
+                                        </label>
+                                    </>
+                                )}
                                 <button type="submit">
-                                    {editingId
-                                        ? "Save changes"
-                                        : "Add product"}
+                                    {editingId ? "Save changes" : "Add product"}
                                 </button>
 
                                 {editingId && (

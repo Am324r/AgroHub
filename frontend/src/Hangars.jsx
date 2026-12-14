@@ -2,10 +2,7 @@ import { useEffect, useState } from "react";
 
 import "./Greenhouses.css";
 
-import {
-    availability,
-    availabilityText
-} from "./greenhouseAvailability.mjs";
+import { availability, availabilityText } from "./greenhouseAvailability.mjs";
 
 const EMPTY_HANGAR = {
     name: "",
@@ -13,7 +10,7 @@ const EMPTY_HANGAR = {
     monthlyPrice: "",
     caretakerPercent: "",
     feedingPercent: "",
-    status: "available"
+    status: "available",
 };
 
 const EMPTY_RENTAL = {
@@ -23,7 +20,7 @@ const EMPTY_RENTAL = {
     durationMonths: "",
     feeding: false,
     acceptedTerms: false,
-    notes: ""
+    notes: "",
 };
 
 function roundMoney(value) {
@@ -53,14 +50,10 @@ export default function Hangars({ token, user, onLogin }) {
 
             headers: {
                 "Content-Type": "application/json",
-                ...(token
-                    ? { Authorization: `Bearer ${token}` }
-                    : {})
+                ...(token ? { Authorization: `Bearer ${token}` } : {}),
             },
 
-            body: body === undefined
-                ? undefined
-                : JSON.stringify(body)
+            body: body === undefined ? undefined : JSON.stringify(body),
         });
 
         const data = await response.json();
@@ -75,7 +68,7 @@ export default function Hangars({ token, user, onLogin }) {
     async function reload() {
         const [inventory, rentals] = await Promise.all([
             api(""),
-            user ? api("/requests") : Promise.resolve([])
+            user ? api("/requests") : Promise.resolve([]),
         ]);
 
         setHangars(inventory);
@@ -94,13 +87,13 @@ export default function Hangars({ token, user, onLogin }) {
 
                     ...(user
                         ? [
-                            fetch("/api/hangars/requests", {
-                                headers: {
-                                    Authorization: `Bearer ${token}`
-                                }
-                            })
-                        ]
-                        : [])
+                              fetch("/api/hangars/requests", {
+                                  headers: {
+                                      Authorization: `Bearer ${token}`,
+                                  },
+                              }),
+                          ]
+                        : []),
                 ]);
 
                 const data = await Promise.all(
@@ -109,12 +102,12 @@ export default function Hangars({ token, user, onLogin }) {
 
                         if (!response.ok) {
                             throw new Error(
-                                body.message || "Could not load hangars"
+                                body.message || "Could not load hangars",
                             );
                         }
 
                         return body;
-                    })
+                    }),
                 );
 
                 if (active) {
@@ -153,7 +146,7 @@ export default function Hangars({ token, user, onLogin }) {
     function updateForm(field, value) {
         setForm((current) => ({
             ...current,
-            [field]: value
+            [field]: value,
         }));
     }
 
@@ -162,7 +155,7 @@ export default function Hangars({ token, user, onLogin }) {
             ...current,
             [field]: value,
             // Require acceptance again after changing the request.
-            acceptedTerms: false
+            acceptedTerms: false,
         }));
     }
 
@@ -178,8 +171,8 @@ export default function Hangars({ token, user, onLogin }) {
                     maxSheep: Number(form.maxSheep),
                     monthlyPrice: Number(form.monthlyPrice),
                     caretakerPercent: Number(form.caretakerPercent),
-                    feedingPercent: Number(form.feedingPercent)
-                }
+                    feedingPercent: Number(form.feedingPercent),
+                },
             );
 
             setForm(EMPTY_HANGAR);
@@ -198,7 +191,7 @@ export default function Hangars({ token, user, onLogin }) {
             monthlyPrice: hangar.monthlyPrice,
             caretakerPercent: hangar.caretakerPercent,
             feedingPercent: hangar.feedingPercent,
-            status: hangar.status
+            status: hangar.status,
         });
     }
 
@@ -212,7 +205,7 @@ export default function Hangars({ token, user, onLogin }) {
 
         setRental({
             ...EMPTY_RENTAL,
-            startDate: availability(hangar, today).date || today
+            startDate: availability(hangar, today).date || today,
         });
     }
 
@@ -220,19 +213,15 @@ export default function Hangars({ token, user, onLogin }) {
         e.preventDefault();
 
         act(async () => {
-            const result = await api(
-                "/" + selected._id + "/requests",
-                "POST",
-                {
-                    ...rental,
-                    sheepCount: Number(rental.sheepCount),
-                    durationMonths: Number(rental.durationMonths),
+            const result = await api("/" + selected._id + "/requests", "POST", {
+                ...rental,
+                sheepCount: Number(rental.sheepCount),
+                durationMonths: Number(rental.durationMonths),
 
-                    quotedMonthlyPrice: selected.monthlyPrice,
-                    quotedCaretakerPercent: selected.caretakerPercent,
-                    quotedFeedingPercent: selected.feedingPercent
-                }
-            );
+                quotedMonthlyPrice: selected.monthlyPrice,
+                quotedCaretakerPercent: selected.caretakerPercent,
+                quotedFeedingPercent: selected.feedingPercent,
+            });
 
             setSelected(null);
             setRental(EMPTY_RENTAL);
@@ -247,10 +236,7 @@ export default function Hangars({ token, user, onLogin }) {
         : 0;
 
     const totalRent = selected
-        ? roundMoney(
-            selected.monthlyPrice *
-            Number(rental.durationMonths || 0)
-        )
+        ? roundMoney(selected.monthlyPrice * Number(rental.durationMonths || 0))
         : 0;
 
     return (
@@ -258,9 +244,8 @@ export default function Hangars({ token, user, onLogin }) {
             <h2>Sheep Hangar Rental</h2>
 
             <p>
-                Rent a whole hangar for your sheep.
-                The farm provides a caretaker.
-                Farm-provided feeding is optional.
+                Rent a whole hangar for your sheep. The farm provides a
+                caretaker. Farm-provided feeding is optional.
             </p>
 
             <p role="status" aria-live="polite">
@@ -273,10 +258,7 @@ export default function Hangars({ token, user, onLogin }) {
                 <>
                     <div className="gh-grid">
                         {hangars.map((hangar) => (
-                            <article
-                                className="gh-card"
-                                key={hangar._id}
-                            >
+                            <article className="gh-card" key={hangar._id}>
                                 <span className="gh-badge">
                                     {hangar.status}
                                 </span>
@@ -290,14 +272,15 @@ export default function Hangars({ token, user, onLogin }) {
 
                                 <p>
                                     <strong>
-                                        {hangar.monthlyPrice.toLocaleString()} EGP
-                                    </strong>
-                                    {" "}/ month
+                                        {hangar.monthlyPrice.toLocaleString()}{" "}
+                                        EGP
+                                    </strong>{" "}
+                                    / month
                                 </p>
 
                                 <p>
-                                    Caretaker:{" "}
-                                    {hangar.caretakerPercent}% of final profit
+                                    Caretaker: {hangar.caretakerPercent}% of
+                                    final profit
                                 </p>
 
                                 <p>
@@ -313,14 +296,22 @@ export default function Hangars({ token, user, onLogin }) {
                                     <details>
                                         <summary>Reserved periods</summary>
 
-                                        {hangar.bookings.map((booking, index) => (
-                                            <p key={index}>
-                                                {booking.startDate.slice(0, 10)}
-                                                {" "}to{" "}
-                                                {booking.endDate.slice(0, 10)}
-                                                {" "}(end exclusive)
-                                            </p>
-                                        ))}
+                                        {hangar.bookings.map(
+                                            (booking, index) => (
+                                                <p key={index}>
+                                                    {booking.startDate.slice(
+                                                        0,
+                                                        10,
+                                                    )}{" "}
+                                                    to{" "}
+                                                    {booking.endDate.slice(
+                                                        0,
+                                                        10,
+                                                    )}{" "}
+                                                    (end exclusive)
+                                                </p>
+                                            ),
+                                        )}
                                     </details>
                                 )}
 
@@ -329,7 +320,9 @@ export default function Hangars({ token, user, onLogin }) {
                                         <>
                                             <button
                                                 disabled={busy}
-                                                onClick={() => editHangar(hangar)}
+                                                onClick={() =>
+                                                    editHangar(hangar)
+                                                }
                                             >
                                                 Edit
                                             </button>
@@ -339,14 +332,15 @@ export default function Hangars({ token, user, onLogin }) {
                                                 onClick={() => {
                                                     if (
                                                         window.confirm(
-                                                            "Delete this hangar? Hangars with rental history cannot be deleted."
+                                                            "Delete this hangar? Hangars with rental history cannot be deleted.",
                                                         )
                                                     ) {
                                                         act(() =>
                                                             api(
-                                                                "/" + hangar._id,
-                                                                "DELETE"
-                                                            )
+                                                                "/" +
+                                                                    hangar._id,
+                                                                "DELETE",
+                                                            ),
                                                         );
                                                     }
                                                 }}
@@ -403,7 +397,10 @@ export default function Hangars({ token, user, onLogin }) {
                                         step="1"
                                         value={form.maxSheep}
                                         onChange={(e) =>
-                                            updateForm("maxSheep", e.target.value)
+                                            updateForm(
+                                                "maxSheep",
+                                                e.target.value,
+                                            )
                                         }
                                     />
                                 </label>
@@ -419,7 +416,7 @@ export default function Hangars({ token, user, onLogin }) {
                                         onChange={(e) =>
                                             updateForm(
                                                 "monthlyPrice",
-                                                e.target.value
+                                                e.target.value,
                                             )
                                         }
                                     />
@@ -437,7 +434,7 @@ export default function Hangars({ token, user, onLogin }) {
                                         onChange={(e) =>
                                             updateForm(
                                                 "caretakerPercent",
-                                                e.target.value
+                                                e.target.value,
                                             )
                                         }
                                     />
@@ -455,7 +452,7 @@ export default function Hangars({ token, user, onLogin }) {
                                         onChange={(e) =>
                                             updateForm(
                                                 "feedingPercent",
-                                                e.target.value
+                                                e.target.value,
                                             )
                                         }
                                     />
@@ -476,18 +473,14 @@ export default function Hangars({ token, user, onLogin }) {
                                         <option value="available">
                                             Available
                                         </option>
-                                        <option value="busy">
-                                            Busy
-                                        </option>
+                                        <option value="busy">Busy</option>
                                         <option value="maintenance">
                                             Maintenance
                                         </option>
                                     </select>
                                 </label>
 
-                                <button disabled={busy}>
-                                    Save hangar
-                                </button>
+                                <button disabled={busy}>Save hangar</button>
 
                                 {editingId && (
                                     <button
@@ -528,7 +521,7 @@ export default function Hangars({ token, user, onLogin }) {
                                         onChange={(e) =>
                                             updateRental(
                                                 "sheepCount",
-                                                e.target.value
+                                                e.target.value,
                                             )
                                         }
                                     />
@@ -543,7 +536,10 @@ export default function Hangars({ token, user, onLogin }) {
                                         maxLength={20}
                                         value={rental.phone}
                                         onChange={(e) =>
-                                            updateRental("phone", e.target.value)
+                                            updateRental(
+                                                "phone",
+                                                e.target.value,
+                                            )
                                         }
                                     />
                                 </label>
@@ -554,14 +550,14 @@ export default function Hangars({ token, user, onLogin }) {
                                         type="date"
                                         required
                                         min={
-                                            availability(selected, today).date ||
-                                            today
+                                            availability(selected, today)
+                                                .date || today
                                         }
                                         value={rental.startDate}
                                         onChange={(e) =>
                                             updateRental(
                                                 "startDate",
-                                                e.target.value
+                                                e.target.value,
                                             )
                                         }
                                     />
@@ -579,7 +575,7 @@ export default function Hangars({ token, user, onLogin }) {
                                         onChange={(e) =>
                                             updateRental(
                                                 "durationMonths",
-                                                e.target.value
+                                                e.target.value,
                                             )
                                         }
                                     />
@@ -593,7 +589,7 @@ export default function Hangars({ token, user, onLogin }) {
                                     onChange={(e) =>
                                         updateRental(
                                             "feeding",
-                                            e.target.value === "farm"
+                                            e.target.value === "farm",
                                         )
                                     }
                                 >
@@ -621,9 +617,7 @@ export default function Hangars({ token, user, onLogin }) {
                             <div className="gh-card">
                                 <h4>Your rental terms</h4>
 
-                                <p>
-                                    Monthly rent: {selected.monthlyPrice} EGP
-                                </p>
+                                <p>Monthly rent: {selected.monthlyPrice} EGP</p>
 
                                 <p>
                                     Total rent for selected duration:{" "}
@@ -639,13 +633,15 @@ export default function Hangars({ token, user, onLogin }) {
                                     Additional feeding share:{" "}
                                     {rental.feeding
                                         ? selected.feedingPercent
-                                        : 0}%
+                                        : 0}
+                                    %
                                 </p>
 
                                 <p>
                                     <strong>
                                         Farm receives {farmPercent}% of final
-                                        profit. You receive {100 - farmPercent}%.
+                                        profit. You receive {100 - farmPercent}
+                                        %.
                                     </strong>
                                 </p>
 
@@ -664,13 +660,12 @@ export default function Hangars({ token, user, onLogin }) {
                                     onChange={(e) =>
                                         setRental({
                                             ...rental,
-                                            acceptedTerms: e.target.value === "yes"
+                                            acceptedTerms:
+                                                e.target.value === "yes",
                                         })
                                     }
                                 >
-                                    <option value="">
-                                        Please choose
-                                    </option>
+                                    <option value="">Please choose</option>
                                     <option value="yes">
                                         I accept the rent, caretaker percentage
                                         and selected feeding arrangement
@@ -718,8 +713,8 @@ export default function Hangars({ token, user, onLogin }) {
                                                 api(
                                                     `/${request.hangarId}/requests/${request._id}`,
                                                     "PATCH",
-                                                    { status, ...extra }
-                                                )
+                                                    { status, ...extra },
+                                                ),
                                             )
                                         }
                                     />
@@ -763,21 +758,18 @@ function RentalCard({ request, isAdmin, busy, onAction }) {
             <p>{request.sheepCount} sheep</p>
 
             <p>
-                {request.startDate.slice(0, 10)}
-                {" "}to{" "}
+                {request.startDate.slice(0, 10)} to{" "}
                 {request.endDate.slice(0, 10)}
             </p>
 
             <p>
-                {request.durationMonths} months ·{" "}
-                {request.monthlyPrice} EGP / month
+                {request.durationMonths} months · {request.monthlyPrice} EGP /
+                month
             </p>
 
             <p>
                 Total rent:{" "}
-                {roundMoney(
-                    request.monthlyPrice * request.durationMonths
-                )} EGP
+                {roundMoney(request.monthlyPrice * request.durationMonths)} EGP
             </p>
 
             <p>
@@ -835,7 +827,7 @@ function RentalCard({ request, isAdmin, busy, onAction }) {
                         e.preventDefault();
 
                         onAction("completed", {
-                            totalProfit: Number(profit)
+                            totalProfit: Number(profit),
                         });
                     }}
                 >
@@ -867,8 +859,7 @@ function RentalCard({ request, isAdmin, busy, onAction }) {
                     <p>Final profit: {request.totalProfit} EGP</p>
                     <p>Farm profit share: {request.farmProfitShare} EGP</p>
                     <p>
-                        Customer profit share:{" "}
-                        {request.customerProfitShare} EGP
+                        Customer profit share: {request.customerProfitShare} EGP
                     </p>
                     <p>Separate rental charge: {request.totalRent} EGP</p>
                 </div>

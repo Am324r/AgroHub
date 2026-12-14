@@ -3,15 +3,25 @@ import { useState, useEffect } from "react";
 function Contracts({ token, user, products }) {
     const [contracts, setContracts] = useState([]);
     const [message, setMessage] = useState("");
-    const [form, setForm] = useState({ productId: "", sheepCount: "", durationMonths: "", notes: "" });
+    const [form, setForm] = useState({
+        productId: "",
+        sheepCount: "",
+        durationMonths: "",
+        notes: "",
+    });
 
     const isAdmin = user.role === "admin";
-    const sheepProducts = products.filter((p) => p.category === "sheep");
+    const sheepProducts = products.filter(
+        (p) => p.category === "sheep" && p.unit !== "kg",
+    );
 
     function api(url, options = {}) {
         return fetch(url, {
             ...options,
-            headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+            },
         });
     }
 
@@ -25,12 +35,21 @@ function Contracts({ token, user, products }) {
 
     function replaceContract(updated) {
         // PATCH responses don't include the populated customer, so keep the old one
-        setContracts(contracts.map((c) => (c._id === updated._id ? { ...updated, customer: c.customer } : c)));
+        setContracts(
+            contracts.map((c) =>
+                c._id === updated._id
+                    ? { ...updated, customer: c.customer }
+                    : c,
+            ),
+        );
     }
 
     async function request(url, method, body) {
         try {
-            const response = await api(url, { method, body: body ? JSON.stringify(body) : undefined });
+            const response = await api(url, {
+                method,
+                body: body ? JSON.stringify(body) : undefined,
+            });
             const data = await response.json();
             if (!response.ok) throw new Error(data.message || "Request failed");
             return data;
@@ -45,48 +64,80 @@ function Contracts({ token, user, products }) {
         const data = await request("/api/contracts", "POST", {
             ...form,
             sheepCount: Number(form.sheepCount),
-            durationMonths: Number(form.durationMonths)
+            durationMonths: Number(form.durationMonths),
         });
         if (data) {
             setContracts([data, ...contracts]);
-            setForm({ productId: "", sheepCount: "", durationMonths: "", notes: "" });
+            setForm({
+                productId: "",
+                sheepCount: "",
+                durationMonths: "",
+                notes: "",
+            });
             setMessage("Contract request sent. Waiting for admin approval.");
         }
     }
 
     async function approve(c) {
-        const share = window.prompt("Customer profit share % (0-100)", String(c.customerSharePercent));
+        const share = window.prompt(
+            "Customer profit share % (0-100)",
+            String(c.customerSharePercent),
+        );
         if (share === null) return;
-        const data = await request(`/api/contracts/${c._id}/approve`, "PATCH", { customerSharePercent: Number(share) });
-        if (data) { replaceContract(data); setMessage("Contract approved"); }
+        const data = await request(`/api/contracts/${c._id}/approve`, "PATCH", {
+            customerSharePercent: Number(share),
+        });
+        if (data) {
+            replaceContract(data);
+            setMessage("Contract approved");
+        }
     }
 
     async function reject(c) {
         const data = await request(`/api/contracts/${c._id}/reject`, "PATCH");
-        if (data) { replaceContract(data); setMessage("Contract rejected"); }
+        if (data) {
+            replaceContract(data);
+            setMessage("Contract rejected");
+        }
     }
 
     async function complete(c) {
         const profit = window.prompt("Total profit for this contract (EGP)");
         if (profit === null) return;
-        const data = await request(`/api/contracts/${c._id}/complete`, "PATCH", { totalProfit: Number(profit) });
-        if (data) { replaceContract(data); setMessage("Contract completed"); }
+        const data = await request(
+            `/api/contracts/${c._id}/complete`,
+            "PATCH",
+            { totalProfit: Number(profit) },
+        );
+        if (data) {
+            replaceContract(data);
+            setMessage("Contract completed");
+        }
     }
 
     async function cancel(c) {
         const data = await request(`/api/contracts/${c._id}/cancel`, "PATCH");
-        if (data) { replaceContract(data); setMessage("Contract cancelled"); }
+        if (data) {
+            replaceContract(data);
+            setMessage("Contract cancelled");
+        }
     }
 
     return (
         <div>
-            <h2>Sheep-Raising Contracts</h2>
+            <h2>Previous Sheep-Raising Contracts</h2>
+            <p>
+                New sheep care agreements are managed under Sheep Hangars. This
+                page keeps access to previous contracts.
+            </p>
 
-            {!isAdmin && (
+            {!isAdmin && sheepProducts.length > 0 && (
                 <form onSubmit={submitRequest}>
                     <select
                         value={form.productId}
-                        onChange={(e) => setForm({ ...form, productId: e.target.value })}
+                        onChange={(e) =>
+                            setForm({ ...form, productId: e.target.value })
+                        }
                         required
                     >
                         <option value="">Choose a sheep product</option>
@@ -101,7 +152,9 @@ function Contracts({ token, user, products }) {
                         placeholder="Number of sheep"
                         min="1"
                         value={form.sheepCount}
-                        onChange={(e) => setForm({ ...form, sheepCount: e.target.value })}
+                        onChange={(e) =>
+                            setForm({ ...form, sheepCount: e.target.value })
+                        }
                         required
                     />
                     <input
@@ -110,14 +163,18 @@ function Contracts({ token, user, products }) {
                         min="1"
                         max="24"
                         value={form.durationMonths}
-                        onChange={(e) => setForm({ ...form, durationMonths: e.target.value })}
+                        onChange={(e) =>
+                            setForm({ ...form, durationMonths: e.target.value })
+                        }
                         required
                     />
                     <input
                         type="text"
                         placeholder="Notes (optional)"
                         value={form.notes}
-                        onChange={(e) => setForm({ ...form, notes: e.target.value })}
+                        onChange={(e) =>
+                            setForm({ ...form, notes: e.target.value })
+                        }
                     />
                     <button type="submit">Request Contract</button>
                 </form>
@@ -130,20 +187,36 @@ function Contracts({ token, user, products }) {
             <ul>
                 {contracts.map((c) => (
                     <li key={c._id}>
-                        {isAdmin && c.customer && <strong>{c.customer.name} ({c.customer.email}): </strong>}
-                        {c.sheepCount} x {c.productName} for {c.durationMonths} month(s), investment{" "}
-                        {c.totalInvestment} EGP, customer share {c.customerSharePercent}% - <strong>{c.status}</strong>
+                        {isAdmin && c.customer && (
+                            <strong>
+                                {c.customer.name} ({c.customer.email}):{" "}
+                            </strong>
+                        )}
+                        {c.sheepCount} x {c.productName} for {c.durationMonths}{" "}
+                        month(s), investment {c.totalInvestment} EGP, customer
+                        share {c.customerSharePercent}% -{" "}
+                        <strong>{c.status}</strong>
                         {c.status === "completed" && (
-                            <> | profit {c.totalProfit} EGP (customer {c.customerShare}, farm {c.farmShare})</>
+                            <>
+                                {" "}
+                                | profit {c.totalProfit} EGP (customer{" "}
+                                {c.customerShare}, farm {c.farmShare})
+                            </>
                         )}{" "}
                         {isAdmin && c.status === "pending" && (
                             <>
-                                <button onClick={() => approve(c)}>Approve</button>{" "}
-                                <button onClick={() => reject(c)}>Reject</button>
+                                <button onClick={() => approve(c)}>
+                                    Approve
+                                </button>{" "}
+                                <button onClick={() => reject(c)}>
+                                    Reject
+                                </button>
                             </>
                         )}
                         {isAdmin && c.status === "active" && (
-                            <button onClick={() => complete(c)}>Complete</button>
+                            <button onClick={() => complete(c)}>
+                                Complete
+                            </button>
                         )}
                         {!isAdmin && c.status === "pending" && (
                             <button onClick={() => cancel(c)}>Cancel</button>

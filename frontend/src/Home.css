@@ -35,7 +35,10 @@ body:has(.public-home) {
 .public-shell:has(.public-home) > header > h1 {
     margin: 0;
     color: #205c36;
-    font: 700 28px/1.2 Arial, Helvetica, sans-serif;
+    font:
+        700 28px/1.2 Arial,
+        Helvetica,
+        sans-serif;
     letter-spacing: -1px;
 }
 
@@ -57,7 +60,10 @@ body:has(.public-home) {
     border-radius: 8px;
     background: white;
     color: #205c36;
-    font: 600 14px Arial, Helvetica, sans-serif;
+    font:
+        600 14px Arial,
+        Helvetica,
+        sans-serif;
     cursor: pointer;
 }
 
@@ -117,7 +123,10 @@ body:has(.public-home) {
     border-radius: 9px;
     background: #205c36;
     color: white;
-    font: 600 14px/1.4 Arial, Helvetica, sans-serif;
+    font:
+        600 14px/1.4 Arial,
+        Helvetica,
+        sans-serif;
     cursor: pointer;
 }
 
